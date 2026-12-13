@@ -593,6 +593,56 @@
       "description": "Makes the volume slider exponential so it's easier to select lower volumes.",
       "name": "Exponential Volume"
     },
+    "hide-episodes-for-later": {
+      "description": "Hides the \"Episodes for Later\" playlist from the sidebar and library",
+      "name": "Hide Episodes for Later"
+    },
+    "home-layout": {
+      "builder": {
+        "add": "Add",
+        "added": "Added",
+        "all-added": "Every YouTube section on your home page has been added.",
+        "built-off": "Adding a section switches Home to only show the sections you've chosen.",
+        "built-on": "Home only shows the sections you've chosen, so new YouTube sections won't appear.",
+        "from-library": "From your library",
+        "from-youtube": "From YouTube",
+        "no-results": "No artists found",
+        "none-yet": "You haven't chosen any sections yet.",
+        "remove": "Remove",
+        "search-artist": "Search for an artist",
+        "search-failed": "Couldn't search. Try again.",
+        "searching": "Searching…",
+        "show-everything": "Show everything YouTube adds",
+        "similar-help": "Adds two rows: artists like them, and playlists featuring them.",
+        "similar-to": "Similar to an artist",
+        "title": "Build your home page",
+        "yours": "Your sections",
+        "yours-help": "Drag to reorder. This is the order Home shows them in."
+      },
+      "description": "Customise what your home page shows and in what order",
+      "done": "Done",
+      "drop-here": "Drop here",
+      "edit": "Edit home page",
+      "hint": "Drag shelves to reorder. Use the eye to hide or show a shelf.",
+      "menu": {
+        "debug-dump": "Save home page data for debugging",
+        "hidden-shelves": "Hidden shelves",
+        "hide-moments": "Hide seasonal and mood shelves (e.g. \"Friday feeling\")",
+        "reset": "Reset home layout"
+      },
+      "moved-from": "{{shelf}} was here",
+      "name": "Home Layout",
+      "reset": "Reset",
+      "sections": {
+        "artist-mixes": "Playlists with {{artist}}",
+        "playlists": "Your playlists",
+        "recent-albums": "Recently played albums",
+        "similar-artists": "Similar to {{artist}}"
+      },
+      "similar-to": "Similar to (artists)",
+      "similar-to-artist": "Similar to {{artist}}",
+      "undo": "Undo"
+    },
     "in-app-menu": {
       "description": "Gives menu-bars a fancy, dark or album-color look",
       "menu": {
@@ -804,6 +854,38 @@
         }
       }
     },
+    "selector-picker": {
+      "button": "Pick a CSS selector",
+      "copied": "Copied to clipboard",
+      "description": "Adds a picker button that copies the strongest CSS selector styling the element you hover",
+      "generated": "No stylesheet rule matches, so this one is generated",
+      "filters": {
+        "box": "Box model",
+        "colour": "Colour",
+        "font": "Font",
+        "layout": "Layout"
+      },
+      "hint": {
+        "child": "child",
+        "click": "click",
+        "copy": "copy",
+        "parent": "parent",
+        "stop": "stop"
+      },
+      "inline-style": "Inline style sets {{properties}}, which only !important can beat",
+      "menu": {
+        "css-styles": "Show CSS styles",
+        "edit-pinned": "Edit pinned styles in config.json…",
+        "selector-only": "Show selector only"
+      },
+      "name": "Selector Picker",
+      "shadow-dom": "Inside a shadow root, so your theme can't reach it",
+      "styles-empty": "No styles set on this element",
+      "styles-empty-filtered": "Nothing set for this filter",
+      "styles-heading": "CSS styles",
+      "styles-page": "Page {{page}} of {{pages}}",
+      "unreadable": "{{count}} stylesheet(s) couldn't be read, so a stronger selector may exist"
+    },
     "shortcuts": {
       "description": "Allows setting global hotkeys for playback (play/pause/next/previous) and turning off media OSD by overriding media keys, turning on Ctrl/CMD + F to search, turning on Linux MPRIS support for media keys, and custom hotkeys for advanced users",
       "menu": {
@@ -925,6 +1007,10 @@
     "taskbar-mediacontrol": {
       "description": "Control playback from your Windows taskbar",
       "name": "Taskbar Media Control"
+    },
+    "theme-live-reload": {
+      "description": "Loads your custom theme after YouTube Music's own CSS, and applies changes as soon as you save the file",
+      "name": "Theme Live Reload"
     },
     "touchbar": {
       "description": "Adds a TouchBar widget for macOS users",

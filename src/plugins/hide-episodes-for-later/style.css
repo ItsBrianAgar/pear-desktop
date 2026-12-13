@@ -1,0 +1,14 @@
+/* Elements flagged by the renderer script */
+[data-pear-hidden-episodes-for-later] {
+  display: none !important;
+}
+
+/* Cheap fallback for any plain links to the playlist */
+ytmusic-guide-entry-renderer:has(a[href$='list=SE'], a[href$='browse/VLSE']),
+ytmusic-two-row-item-renderer:has(a[href$='list=SE'], a[href$='browse/VLSE']),
+ytmusic-responsive-list-item-renderer:has(
+  a[href$='list=SE'],
+  a[href$='browse/VLSE']
+) {
+  display: none !important;
+}

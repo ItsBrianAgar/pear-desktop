@@ -1,0 +1,228 @@
+.psp-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483647;
+}
+
+.psp-root [hidden] {
+  display: none !important;
+}
+
+.psp-button {
+  position: fixed;
+  left: 16px;
+  bottom: 96px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background: #212121;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.psp-button:hover {
+  background: #333;
+}
+
+.psp-button[aria-pressed='true'] {
+  border-color: transparent;
+  background: #3ea6ff;
+  color: #030303;
+}
+
+.psp-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.psp-highlight {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid #3ea6ff;
+  background: rgba(62, 166, 255, 0.15);
+  pointer-events: none;
+}
+
+.psp-tooltip {
+  position: fixed;
+  box-sizing: border-box;
+  max-width: 420px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: #1f1f1f;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  font:
+    12px/1.4 Roboto,
+    Arial,
+    sans-serif;
+  text-align: left;
+  pointer-events: none;
+}
+
+.psp-selector {
+  display: block;
+  color: #9cdcfe;
+  font:
+    600 12px/1.4 ui-monospace,
+    Menlo,
+    monospace;
+  word-break: break-all;
+}
+
+.psp-meta,
+.psp-hint {
+  margin-top: 4px;
+  color: #aaa;
+}
+
+.psp-note {
+  margin-top: 4px;
+  color: #f0b429;
+}
+
+.psp-copied {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #4caf50;
+  font-weight: 600;
+}
+
+.psp-copied svg {
+  width: 14px;
+  height: 14px;
+}
+
+.psp-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.psp-keys-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.psp-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #2a2a2a;
+  color: #ddd;
+  font:
+    600 10px/1 Roboto,
+    Arial,
+    sans-serif;
+}
+
+.psp-key svg {
+  width: 10px;
+  height: 10px;
+}
+
+.psp-filters {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+  color: #aaa;
+  font:
+    11px/1.4 Roboto,
+    Arial,
+    sans-serif;
+}
+
+.psp-filter-active {
+  color: #fff;
+}
+
+.psp-filter-active .psp-key {
+  border-color: #3ea6ff;
+  background: #3ea6ff;
+  color: #030303;
+}
+
+.psp-styles {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 12px;
+  row-gap: 2px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font:
+    11px/1.4 ui-monospace,
+    Menlo,
+    monospace;
+}
+
+.psp-styles-heading,
+.psp-styles-footer {
+  grid-column: 1 / -1;
+  color: #aaa;
+  font:
+    11px/1.4 Roboto,
+    Arial,
+    sans-serif;
+}
+
+.psp-styles-heading {
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.psp-property {
+  color: #9cdcfe;
+}
+
+.psp-value {
+  color: #ce9178;
+  word-break: break-word;
+}
+
+.psp-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.psp-pinned {
+  color: #f0b429;
+}
+
+.psp-styles-divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 2px 0;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.psp-styles-footer {
+  margin-top: 2px;
+}
