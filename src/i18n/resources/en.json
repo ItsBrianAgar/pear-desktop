@@ -819,6 +819,10 @@
         }
       }
     },
+    "queue-drag": {
+      "description": "Centres the song you're dragging in the queue on the cursor",
+      "name": "Queue Drag"
+    },
     "scrobbler": {
       "description": "Add scrobbling support (etc. last.fm, Listenbrainz)",
       "dialog": {

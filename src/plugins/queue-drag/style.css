@@ -1,0 +1,17 @@
+/*
+ * The floating copy YouTube Music shows while you drag a song in the queue
+ * (a plain queue item, or its music-video wrapper). YTM's own placement keeps
+ * the grab point under the cursor and doesn't hold up across song types, so
+ * it's overridden: pinned to the viewport, with its middle on the cursor.
+ * left/top come from a rule the renderer updates as the pointer moves.
+ */
+body
+  > :is(
+    ytmusic-playlist-panel-video-wrapper-renderer,
+    ytmusic-player-queue-item
+  ) {
+  position: fixed !important;
+  margin: 0 !important;
+  transform: none !important;
+  translate: -50% -50% !important;
+}
