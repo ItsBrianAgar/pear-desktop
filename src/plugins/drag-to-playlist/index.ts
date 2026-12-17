@@ -212,6 +212,7 @@ const follow = (event: DragEvent) => {
   if (!picture || (event.clientX === 0 && event.clientY === 0)) return;
   picture.style.left = `${event.clientX}px`;
   picture.style.top = `${event.clientY}px`;
+  picture.style.visibility = '';
 };
 
 // What follows the cursor: a frosted pill with the song's picture and title
@@ -256,7 +257,8 @@ const onDragStart = (event: DragEvent) => {
   // Only our own data: a dropped artist/album link would otherwise navigate
   event.dataTransfer.clearData();
   event.dataTransfer.setData(MIME, video.id);
-  event.dataTransfer.effectAllowed = 'copy';
+  // copy onto a playlist, "move" (a plain cursor) anywhere else
+  event.dataTransfer.effectAllowed = 'copyMove';
 
   if (blank) event.dataTransfer.setDragImage(blank, 0, 0);
   picture?.remove();
@@ -274,29 +276,38 @@ const onDragOver = (event: DragEvent) => {
   const target = targetAt(event);
   const droppable = playlistOf(target) ? target : null;
   highlight(droppable);
-  if (!droppable) return;
 
+  // The whole window takes the drop, so letting go anywhere ends the drag at
+  // once. A drop nowhere would otherwise be cancelled, and macOS slides the
+  // (invisible) drag picture back first, holding up dragend for a second or
+  // two. Off a playlist the drop does nothing and the cursor stays plain.
   event.preventDefault();
-  event.dataTransfer.dropEffect = 'copy';
+  event.dataTransfer.dropEffect = droppable ? 'copy' : 'move';
+};
+
+// Leaving the window: hide the pill, so letting go out there (where the
+// slide-back can't be avoided) doesn't leave it hanging
+const onDragLeave = (event: DragEvent) => {
+  if (picture && !event.relatedTarget) picture.style.visibility = 'hidden';
 };
 
 const onDrop = (event: DragEvent) => {
   if (!event.dataTransfer?.types.includes(MIME)) return;
 
+  event.preventDefault();
+  event.stopPropagation();
+
   const playlist = playlistOf(targetAt(event));
   const video = dragged;
   finish();
-  if (!playlist || !video) return;
-
-  event.preventDefault();
-  event.stopPropagation();
-  void add(video, playlist);
+  if (playlist && video) void add(video, playlist);
 };
 
 const listeners = [
   ['pointerdown', onPointerDown],
   ['dragstart', onDragStart],
   ['dragover', onDragOver],
+  ['dragleave', onDragLeave],
   ['drop', onDrop],
   ['dragend', finish],
 ] as const;
