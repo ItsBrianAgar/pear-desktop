@@ -89,13 +89,13 @@ const firstText = (value: unknown): string | null => {
   return null;
 };
 
-// "26 tracks" -> "27 tracks" ("1 track" -> "2 tracks")
+// "26 tracks" -> "27 tracks" ("1 track" -> "2 tracks"), or back with -1
 const COUNT = /(\d[\d,]*)(\s+)(\w+?)(s?)\b/;
-const bump = (text: string) =>
+const bump = (text: string, by: number) =>
   text.replace(
     COUNT,
     (_, count: string, gap: string, noun: string, _plural: string) => {
-      const next = Number(count.replace(/,/g, '')) + 1;
+      const next = Math.max(0, Number(count.replace(/,/g, '')) + by);
       return `${next.toLocaleString('en-US')}${gap}${noun}${next === 1 ? '' : 's'}`;
     },
   );
@@ -104,7 +104,7 @@ const bump = (text: string) =>
 // on every card of that playlist that's showing. The run is changed in place
 // so YTM's stored copy of the page is right too (e.g. going back to it); the
 // card gets a new subtitle object so it redraws.
-const bumpCount = (playlistId: string) => {
+const bumpCount = (playlistId: string, by: number) => {
   const cards = document.querySelectorAll<RendererElement>(
     'ytmusic-two-row-item-renderer',
   );
@@ -122,7 +122,7 @@ const bumpCount = (playlistId: string) => {
     const i = runs.findIndex((run) => COUNT.test(run.text ?? ''));
     if (i < 0) continue;
 
-    runs[i] = { ...runs[i], text: bump(runs[i].text ?? '') };
+    runs[i] = { ...runs[i], text: bump(runs[i].text ?? '', by) };
     card.data = { ...data, subtitle: { ...data.subtitle, runs: [...runs] } };
   }
 };
@@ -143,6 +143,7 @@ const like = async (video: Video) => {
   const likeButton = buttons?.querySelector<HTMLButtonElement>(
     '.like-button-wrapper button',
   );
+  toast(t('plugins.drag-to-playlist.toast.added', { playlist: 'Liked Music' }));
   if (playing && likeButton) {
     likeButton.click();
   } else {
@@ -150,11 +151,17 @@ const like = async (video: Video) => {
       target: { videoId: video.id },
     });
   }
-  toast(t('plugins.drag-to-playlist.toast.added', { playlist: 'Liked Music' }));
 };
 
 const add = async (video: Video, playlist: Playlist) => {
   if (playlist.id === LIKED_MUSIC) return like(video);
+
+  // Shown straight away rather than after YouTube replies (about a
+  // second); taken back if the add doesn't go through
+  bumpCount(playlist.id, 1);
+  toast(
+    t('plugins.drag-to-playlist.toast.added', { playlist: playlist.title }),
+  );
 
   const failed = t('plugins.drag-to-playlist.toast.failed', {
     playlist: playlist.title,
@@ -168,16 +175,13 @@ const add = async (video: Video, playlist: Playlist) => {
       actions: [{ action: 'ACTION_ADD_VIDEO', addedVideoId: video.id }],
     });
 
-    if (response?.status?.includes('SUCCEEDED')) {
-      bumpCount(playlist.id);
-      toast(
-        t('plugins.drag-to-playlist.toast.added', { playlist: playlist.title }),
-      );
-    } else {
-      // e.g. the song is already in it: show YTM's own message
-      toast(firstText(response?.actions) ?? failed);
-    }
+    if (response?.status?.includes('SUCCEEDED')) return;
+
+    // e.g. the song is already in it: show YTM's own message
+    bumpCount(playlist.id, -1);
+    toast(firstText(response?.actions) ?? failed);
   } catch {
+    bumpCount(playlist.id, -1);
     toast(failed);
   }
 };
