@@ -1,0 +1,87 @@
+/* The song info in the player bar can be picked up */
+ytmusic-player-bar
+  .middle-controls
+  :is(.thumbnail-image-wrapper, .content-info-wrapper)[draggable='true'] {
+  -webkit-user-drag: element;
+}
+
+/* The picture that follows the cursor: a pill like the queue's songs.
+   Drawn off screen, only ever seen as the drag picture. */
+.pear-song-drag-picture {
+  position: fixed;
+  top: -200px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 56px;
+  max-width: 320px;
+  padding: 0 20px 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background-color: var(--neutral-md, rgb(63, 58, 52));
+  color: #fff;
+  font:
+    500 14px Roboto,
+    Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.pear-song-drag-picture img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pear-song-drag-picture span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The playlist under the cursor */
+html.pear-song-dragging
+  ytmusic-guide-entry-renderer.pear-drop-over
+  tp-yt-paper-item {
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px var(--accent-lime, rgb(87, 124, 67));
+}
+
+html.pear-song-dragging
+  ytmusic-two-row-item-renderer.pear-drop-over
+  .image-wrapper {
+  outline: 2px solid var(--accent-lime, rgb(87, 124, 67));
+  outline-offset: 3px;
+}
+
+/* "Added to …" pill, just above the player bar */
+.pear-song-toast {
+  position: fixed;
+  z-index: 9999;
+  left: 50%;
+  bottom: calc(var(--ytmusic-player-bar-height, 72px) + 16px);
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background-color: var(--neutral-md, rgb(63, 58, 52));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font:
+    500 14px Roboto,
+    Arial,
+    sans-serif;
+  opacity: 0;
+  translate: -50% 8px;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    translate 0.2s ease;
+}
+
+.pear-song-toast.show {
+  opacity: 1;
+  translate: -50% 0;
+}

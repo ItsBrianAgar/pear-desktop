@@ -577,6 +577,15 @@
         "button": "Download"
       }
     },
+    "drag-to-playlist": {
+      "description": "Drag the song in the player bar onto a playlist to add it",
+      "name": "Drag to Playlist",
+      "toast": {
+        "added": "Added to {{playlist}}",
+        "already-liked": "Already in Liked Music",
+        "failed": "Couldn't add to {{playlist}}"
+      }
+    },
     "equalizer": {
       "description": "Adds an equalizer to the player",
       "menu": {
