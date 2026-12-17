@@ -186,10 +186,11 @@ let dragged: Video | null = null;
 let picture: HTMLElement | null = null;
 
 // A see-through picture stands in for the browser's own drag picture, which
-// is a flat snapshot and can't blur what's behind it
-const BLANK = new Image();
-BLANK.src =
+// is a flat snapshot and can't blur what's behind it. Made in start(): this
+// file also loads in the main process, where there's no Image.
+const BLANK_GIF =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+let blank: HTMLImageElement | null = null;
 
 const highlight = (target: Element | null) => {
   if (target === over) return;
@@ -257,7 +258,7 @@ const onDragStart = (event: DragEvent) => {
   event.dataTransfer.setData(MIME, video.id);
   event.dataTransfer.effectAllowed = 'copy';
 
-  event.dataTransfer.setDragImage(BLANK, 0, 0);
+  if (blank) event.dataTransfer.setDragImage(blank, 0, 0);
   picture?.remove();
   picture = dragPicture(video);
   follow(event);
@@ -309,6 +310,9 @@ export default createPlugin({
   },
   renderer: {
     async start() {
+      blank = new Image();
+      blank.src = BLANK_GIF;
+
       styleSheet = new CSSStyleSheet();
       await styleSheet.replace(style);
       document.adoptedStyleSheets = [
