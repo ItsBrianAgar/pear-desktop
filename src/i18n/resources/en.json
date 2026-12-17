@@ -868,6 +868,10 @@
         }
       }
     },
+    "search-shortcut": {
+      "description": "Press ⌘K (Ctrl+K) to jump to search from anywhere",
+      "name": "Search Shortcut"
+    },
     "selector-picker": {
       "button": "Pick a CSS selector",
       "copied": "Copied to clipboard",
