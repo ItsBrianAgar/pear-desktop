@@ -67,13 +67,16 @@ html.pear-song-dragging
   outline-offset: 3px;
 }
 
-/* "Added to …" pill, just above the player bar */
+/* "Adding to …" / "Added to …" pill, just above the player bar */
 .pear-song-toast {
   position: fixed;
   z-index: 9999;
   left: 50%;
   bottom: calc(var(--ytmusic-player-bar-height, 72px) + 16px);
-  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
   background-color: var(--neutral-md, rgb(63, 58, 52));
@@ -83,6 +86,7 @@ html.pear-song-dragging
     500 14px Roboto,
     Arial,
     sans-serif;
+  white-space: nowrap;
   opacity: 0;
   translate: -50% 8px;
   pointer-events: none;
@@ -94,4 +98,55 @@ html.pear-song-dragging
 .pear-song-toast.show {
   opacity: 1;
   translate: -50% 0;
+}
+
+/* Spinner while adding, green check once added, nothing on an error */
+.pear-song-toast-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.pear-song-toast-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.pear-song-toast[data-state='pending'] .pear-song-toast-icon {
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  animation: pear-song-toast-spin 0.8s linear infinite;
+}
+
+.pear-song-toast[data-state='done'] .pear-song-toast-icon {
+  background-color: var(--accent-lime, rgb(87, 124, 67));
+}
+
+.pear-song-toast[data-state='done'] .pear-song-toast-icon svg {
+  opacity: 1;
+}
+
+.pear-song-toast[data-state='error'] .pear-song-toast-icon {
+  display: none;
+}
+
+.pear-song-toast[data-state='error'] {
+  padding-left: 18px;
+}
+
+@keyframes pear-song-toast-spin {
+  to {
+    rotate: 360deg;
+  }
 }

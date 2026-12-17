@@ -64,16 +64,45 @@ const playlistOf = (el: Element | null): Playlist | null => {
 const targetAt = (event: Event) =>
   (event.target as Element | null)?.closest?.(TARGET) ?? null;
 
-const toast = (message: string) => {
-  if (!toastEl) {
-    toastEl = document.createElement('div');
-    toastEl.className = 'pear-song-toast';
-    document.body.append(toastEl);
-  }
-  toastEl.textContent = message;
+// pending: a spinner, and it stays up until the add is settled
+// done: a green check; error: just the message
+type ToastState = 'pending' | 'done' | 'error';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+// Built from elements, not an HTML string: YTM only allows trusted HTML
+const makeToast = () => {
+  const el = document.createElement('div');
+  el.className = 'pear-song-toast';
+
+  const icon = document.createElement('span');
+  icon.className = 'pear-song-toast-icon';
+  const check = document.createElementNS(SVG, 'svg');
+  check.setAttribute('viewBox', '0 0 18 18');
+  const tick = document.createElementNS(SVG, 'path');
+  tick.setAttribute('d', 'M5 9.5l2.5 2.5L13 6.5');
+  check.append(tick);
+  icon.append(check);
+
+  const text = document.createElement('span');
+  text.className = 'pear-song-toast-text';
+
+  el.append(icon, text);
+  document.body.append(el);
+  return el;
+};
+
+const toast = (message: string, state: ToastState = 'done') => {
+  toastEl ??= makeToast();
+  toastEl.dataset.state = state;
+  const text = toastEl.querySelector('.pear-song-toast-text');
+  if (text) text.textContent = message;
   toastEl.classList.add('show');
+
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl?.classList.remove('show'), TOAST_MS);
+  if (state !== 'pending') {
+    toastTimer = setTimeout(() => toastEl?.classList.remove('show'), TOAST_MS);
+  }
 };
 
 // First bit of text in YTM's reply, e.g. why a song couldn't be added
@@ -134,7 +163,7 @@ const like = async (video: Video) => {
   );
 
   if (playing && buttons?.getAttribute('like-status') === 'LIKE') {
-    toast(t('plugins.drag-to-playlist.toast.already-liked'));
+    toast(t('plugins.drag-to-playlist.toast.already-liked'), 'error');
     return;
   }
 
@@ -156,11 +185,11 @@ const like = async (video: Video) => {
 const add = async (video: Video, playlist: Playlist) => {
   if (playlist.id === LIKED_MUSIC) return like(video);
 
-  // Shown straight away rather than after YouTube replies (about a
-  // second); taken back if the add doesn't go through
-  bumpCount(playlist.id, 1);
+  // YouTube takes about a second to reply: say it's on its way straight
+  // away, then confirm (and update the track count) once it's in
   toast(
-    t('plugins.drag-to-playlist.toast.added', { playlist: playlist.title }),
+    t('plugins.drag-to-playlist.toast.adding', { playlist: playlist.title }),
+    'pending',
   );
 
   const failed = t('plugins.drag-to-playlist.toast.failed', {
@@ -175,14 +204,18 @@ const add = async (video: Video, playlist: Playlist) => {
       actions: [{ action: 'ACTION_ADD_VIDEO', addedVideoId: video.id }],
     });
 
-    if (response?.status?.includes('SUCCEEDED')) return;
+    if (response?.status?.includes('SUCCEEDED')) {
+      bumpCount(playlist.id, 1);
+      toast(
+        t('plugins.drag-to-playlist.toast.added', { playlist: playlist.title }),
+      );
+      return;
+    }
 
     // e.g. the song is already in it: show YTM's own message
-    bumpCount(playlist.id, -1);
-    toast(firstText(response?.actions) ?? failed);
+    toast(firstText(response?.actions) ?? failed, 'error');
   } catch {
-    bumpCount(playlist.id, -1);
-    toast(failed);
+    toast(failed, 'error');
   }
 };
 

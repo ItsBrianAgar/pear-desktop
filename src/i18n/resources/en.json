@@ -582,6 +582,7 @@
       "name": "Drag to Playlist",
       "toast": {
         "added": "Added to {{playlist}}",
+        "adding": "Adding to {{playlist}}…",
         "already-liked": "Already in Liked Music",
         "failed": "Couldn't add to {{playlist}}"
       }
