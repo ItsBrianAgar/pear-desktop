@@ -183,6 +183,13 @@ const add = async (video: Video, playlist: Playlist) => {
 };
 
 let dragged: Video | null = null;
+let picture: HTMLElement | null = null;
+
+// A see-through picture stands in for the browser's own drag picture, which
+// is a flat snapshot and can't blur what's behind it
+const BLANK = new Image();
+BLANK.src =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 const highlight = (target: Element | null) => {
   if (target === over) return;
@@ -194,10 +201,19 @@ const highlight = (target: Element | null) => {
 const finish = () => {
   document.documentElement.classList.remove(DRAGGING);
   highlight(null);
+  picture?.remove();
+  picture = null;
   dragged = null;
 };
 
-// What follows the cursor: a pill with the song's picture and title
+const follow = (event: DragEvent) => {
+  // The last drag event can come with 0, 0
+  if (!picture || (event.clientX === 0 && event.clientY === 0)) return;
+  picture.style.left = `${event.clientX}px`;
+  picture.style.top = `${event.clientY}px`;
+};
+
+// What follows the cursor: a frosted pill with the song's picture and title
 const dragPicture = (video: Video) => {
   const pill = document.createElement('div');
   pill.className = 'pear-song-drag-picture';
@@ -241,9 +257,10 @@ const onDragStart = (event: DragEvent) => {
   event.dataTransfer.setData(MIME, video.id);
   event.dataTransfer.effectAllowed = 'copy';
 
-  const picture = dragPicture(video);
-  event.dataTransfer.setDragImage(picture, 24, picture.offsetHeight / 2);
-  setTimeout(() => picture.remove());
+  event.dataTransfer.setDragImage(BLANK, 0, 0);
+  picture?.remove();
+  picture = dragPicture(video);
+  follow(event);
 
   dragged = video;
   document.documentElement.classList.add(DRAGGING);
@@ -251,6 +268,7 @@ const onDragStart = (event: DragEvent) => {
 
 const onDragOver = (event: DragEvent) => {
   if (!event.dataTransfer?.types.includes(MIME)) return;
+  follow(event);
 
   const target = targetAt(event);
   const droppable = playlistOf(target) ? target : null;

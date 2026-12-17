@@ -5,11 +5,13 @@ ytmusic-player-bar
   -webkit-user-drag: element;
 }
 
-/* The picture that follows the cursor: a pill like the queue's songs.
-   Drawn off screen, only ever seen as the drag picture. */
+/* The pill that follows the cursor while dragging, like the queue's songs
+   but frosted: what's behind it is blurred. Its left/top are the cursor;
+   the cursor sits over the song's picture. */
 .pear-song-drag-picture {
   position: fixed;
-  top: -200px;
+  z-index: 10000;
+  top: 0;
   left: 0;
   display: flex;
   align-items: center;
@@ -20,13 +22,21 @@ ytmusic-player-bar
   padding: 0 20px 0 8px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  background-color: var(--neutral-md, rgb(63, 58, 52));
+  background-color: color-mix(
+    in srgb,
+    var(--neutral-md, rgb(63, 58, 52)) 55%,
+    transparent
+  );
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px) saturate(1.4);
   color: #fff;
   font:
     500 14px Roboto,
     Arial,
     sans-serif;
   white-space: nowrap;
+  translate: -28px -50%;
+  pointer-events: none;
 }
 
 .pear-song-drag-picture img {
