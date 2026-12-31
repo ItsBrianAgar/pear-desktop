@@ -96,9 +96,12 @@ ytmusic-playlist-shelf-renderer
   inset: 0;
   box-sizing: border-box;
   height: auto;
-  border: var(--pear-drop-outline, 2px dotted rgba(255, 255, 255, 0.6));
+  border: var(--pear-drop-outline, 2px dotted var(--neutral-md, rgb(63, 58, 52)));
   border-radius: 999px;
-  background-color: var(--pear-drop-fill, rgba(255, 255, 255, 0.03));
+  background-color: var(
+    --pear-drop-fill,
+    color-mix(in srgb, var(--neutral-md, rgb(63, 58, 52)) 12%, transparent)
+  );
   opacity: 1;
   pointer-events: none;
 }
