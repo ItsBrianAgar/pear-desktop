@@ -654,7 +654,13 @@ const onKeyDown = (event: KeyboardEvent) => {
   const previous = undoStack.pop();
   if (!previous) return;
   event.preventDefault();
-  orders = previous;
+  // Pear merges what's saved into what it has, so a list that had no order yet
+  // needs an empty one written over it
+  const cleared = Object.keys(orders).map((key): [string, SavedOrder] => [
+    key,
+    { active: false, ids: [] },
+  ]);
+  orders = { ...Object.fromEntries(cleared), ...previous };
   saveOrders?.(orders);
   schedule();
 };
