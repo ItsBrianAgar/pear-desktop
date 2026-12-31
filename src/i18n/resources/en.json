@@ -923,6 +923,16 @@
         }
       }
     },
+    "sidebar-pages": {
+      "description": "Right-click the sidebar to hide or show Home, Explore and Library",
+      "hide": "Hide {{page}}",
+      "name": "Sidebar Pages",
+      "pages": {
+        "explore": "Explore",
+        "home": "Home",
+        "library": "Library"
+      }
+    },
     "skip-disliked-songs": {
       "description": "Skips disliked songs",
       "name": "Skip Disliked Songs"

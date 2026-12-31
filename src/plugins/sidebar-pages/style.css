@@ -1,0 +1,5 @@
+/* Entries and sections flagged by the renderer script */
+[data-pear-hidden-page],
+[data-pear-no-pages] {
+  display: none !important;
+}
