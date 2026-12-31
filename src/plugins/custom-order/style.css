@@ -55,7 +55,10 @@ ytmusic-two-row-item-renderer[data-pear-order-slot]::after {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  border: var(--pear-drop-outline, 2px dotted var(--neutral-md, rgb(63, 58, 52)));
+  border: var(
+    --pear-drop-outline,
+    2px dotted var(--neutral-md, rgb(63, 58, 52))
+  );
   border-radius: 16px;
   background-color: var(
     --pear-drop-fill,

@@ -33,6 +33,9 @@ const CUSTOM_ON_ATTR = 'data-pear-custom-on';
 // finding nothing for ours, it leaves the click to us.
 const CUSTOM_KEY = 'pear-custom-order';
 
+// Hidden by Library Menu once they're removed from the library
+const REMOVED = '[data-pear-removed]';
+
 const START_DISTANCE = 6;
 // Space between a card and the edge of its frosted copy; matches style.css
 const COPY_PADDING = 10;
@@ -102,7 +105,8 @@ const childrenOf = (items: HTMLElement) => [...items.children] as HTMLElement[];
 // Cards that can be moved: all but the "New playlist" tile
 const cardsOf = (items: HTMLElement) =>
   childrenOf(items).filter(
-    (el): el is CardElement => el.matches(CARD) && !!idOf(el),
+    (el): el is CardElement =>
+      el.matches(CARD) && !el.matches(REMOVED) && !!idOf(el),
   );
 
 // Pages stay in the DOM when you leave them, so only take the one on screen

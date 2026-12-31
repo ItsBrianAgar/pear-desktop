@@ -665,6 +665,12 @@
       },
       "name": "In-App Menu"
     },
+    "library-menu": {
+      "add": "Add to library (subscribe)",
+      "description": "Add to or remove from your Library by right-clicking, including artists and the top search result",
+      "name": "Library Menu",
+      "remove": "Remove from library (unsubscribe)"
+    },
     "lumiastream": {
       "description": "Adds Lumia Stream support",
       "name": "Lumia Stream [Beta]"
