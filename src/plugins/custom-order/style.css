@@ -1,0 +1,96 @@
+/* The card being dragged: frosted like Drag to Playlist's dragged songs, as a
+   rounded square. Its padding matches COPY_PADDING in index.ts. */
+.pear-card-copy {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  background-color: color-mix(
+    in srgb,
+    var(--neutral-md, rgb(63, 58, 52)) 55%,
+    transparent
+  );
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: #fff;
+  pointer-events: none;
+}
+
+.pear-card-copy-picture {
+  box-sizing: border-box;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.pear-card-copy-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pear-card-copy-title,
+.pear-card-copy-subtitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Where the card will land: the card itself, moved through the list with its
+   contents hidden. Same outline as a reordered row in Drag to Playlist; the
+   two --pear-drop-* properties are shared with it. */
+ytmusic-two-row-item-renderer[data-pear-order-slot] {
+  position: relative;
+}
+
+ytmusic-two-row-item-renderer[data-pear-order-slot] > * {
+  visibility: hidden !important;
+}
+
+ytmusic-two-row-item-renderer[data-pear-order-slot]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--pear-drop-outline, 2px dotted rgba(255, 255, 255, 0.6));
+  border-radius: 16px;
+  background-color: var(--pear-drop-fill, rgba(255, 255, 255, 0.03));
+  pointer-events: none;
+}
+
+html.pear-card-dragging,
+html.pear-card-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+/* No hover effects or play buttons on the cards passed over */
+html.pear-card-dragging ytmusic-two-row-item-renderer {
+  pointer-events: none;
+}
+
+/* A shelf would otherwise snap back while it's scrolled by dragging */
+html.pear-card-dragging ytmusic-carousel #items {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+/* YTM still ticks the sort it last loaded; only "Custom" is on */
+ytmusic-multi-select-menu-renderer[data-pear-custom-on]
+  ytmusic-multi-select-menu-item-renderer:not([data-pear-custom-on])
+  .icon-column {
+  visibility: hidden;
+}
+
+ytmusic-multi-select-menu-item-renderer[data-pear-custom-on]
+  .icon-column::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 12.1l5 5L20.5 5.1'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
