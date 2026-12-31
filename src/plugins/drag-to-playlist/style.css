@@ -84,6 +84,33 @@ body > ytmusic-responsive-list-item-renderer .thumbnail-overlay {
   display: none;
 }
 
+/* Where a reordered row will land. YTM keeps the hidden row in the list as the
+   gap and moves it as you drag, so the outline is drawn in that row. The two
+   --pear-drop-* properties are shared with other plugins' drop outlines. */
+ytmusic-playlist-shelf-renderer
+  #contents
+  > ytmusic-responsive-list-item-renderer[style*='visibility: hidden']::before {
+  content: '';
+  visibility: visible;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  height: auto;
+  border: var(--pear-drop-outline, 2px dotted rgba(255, 255, 255, 0.6));
+  border-radius: 999px;
+  background-color: var(--pear-drop-fill, rgba(255, 255, 255, 0.03));
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Over a playlist the song goes there, and the list stays as it was */
+html:has(.pear-drop-over)
+  ytmusic-playlist-shelf-renderer
+  #contents
+  > ytmusic-responsive-list-item-renderer::before {
+  visibility: hidden !important;
+}
+
 /* YTM's own copy of a row being reordered gives way to the pill */
 html.pear-song-dragging body > ytmusic-responsive-list-item-renderer {
   opacity: 0 !important;
