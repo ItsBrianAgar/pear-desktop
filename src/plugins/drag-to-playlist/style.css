@@ -1,4 +1,5 @@
-/* The song info in the player bar can be picked up */
+/* The song info in the player bar and song rows can be picked up */
+ytmusic-responsive-list-item-renderer[draggable='true'],
 ytmusic-player-bar
   .middle-controls
   :is(.thumbnail-image-wrapper, .content-info-wrapper)[draggable='true'] {
@@ -50,6 +51,12 @@ ytmusic-player-bar
 .pear-song-drag-picture span {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* YTM's own copy of a row being reordered gives way to the pill */
+html.pear-song-dragging body > ytmusic-responsive-list-item-renderer {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* The playlist under the cursor */

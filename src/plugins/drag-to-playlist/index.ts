@@ -5,13 +5,25 @@ import style from './style.css?inline';
 
 import type { MusicPlayerAppElement } from '@/types/music-player-app-element';
 
-// Drag the song in the player bar onto a playlist in the sidebar or a
-// library grid to add it there. Liked Music likes the song instead.
+// Drag the song in the player bar, or a song row on a page (a playlist, an
+// album, search results), onto a playlist in the sidebar or a library grid to
+// add it there. Liked Music likes the song instead.
 
 const MIME = 'application/x-pear-video-id';
 // The song's picture and title/artist in the player bar
-const SOURCE =
+const PLAYER_BAR =
   'ytmusic-player-bar .middle-controls :is(.thumbnail-image-wrapper, .content-info-wrapper)';
+// A row on a playlist, album, search... page. Some aren't songs: see videoOf
+const ROW = 'ytmusic-responsive-list-item-renderer';
+const SOURCE = `${PLAYER_BAR}, ${ROW}`;
+// Set on what we made draggable, as YTM makes some rows draggable itself
+const OURS = 'data-pear-draggable';
+// The copy YTM appends to <body> while a row is dragged to reorder it
+const REORDER_COPY = `body > ${ROW}`;
+// Sent by YTM when a reordered row is let go, before it saves the new order
+const REORDER_DROP = 'ytmusic-reorderable-list-drop';
+// A list YTM reorders with the browser's drag and drop instead
+const NATIVE_REORDER = '[data-ytmusic-reorderable-list]';
 // Sidebar playlists and playlist cards (Library, Home)
 const TARGET = 'ytmusic-guide-entry-renderer, ytmusic-two-row-item-renderer';
 const DRAGGING = 'pear-song-dragging';
@@ -29,8 +41,15 @@ type RendererData = {
   subtitle?: Runs;
 };
 type RendererElement = Element & { data?: RendererData };
+type RowData = {
+  playlistItemData?: { videoId?: string };
+  flexColumns?: {
+    musicResponsiveListItemFlexColumnRenderer?: { text?: Runs };
+  }[];
+};
+type RowElement = Element & { data?: RowData };
 type Playlist = { id: string; title: string };
-type Video = { id: string; title: string };
+type Video = { id: string; title: string; picture?: string };
 type EditResponse = { status?: string; actions?: unknown };
 
 let styleSheet: CSSStyleSheet | null = null;
@@ -45,8 +64,38 @@ const currentVideo = (): Video | null => {
     | (Element & { getVideoData?: () => { video_id?: string; title?: string } })
     | null;
   const data = player?.getVideoData?.();
-  return data?.video_id ? { id: data.video_id, title: data.title ?? '' } : null;
+  if (!data?.video_id) return null;
+
+  return {
+    id: data.video_id,
+    title: data.title ?? '',
+    picture: document.querySelector<HTMLImageElement>(
+      'ytmusic-player-bar .thumbnail-image-wrapper img',
+    )?.src,
+  };
 };
+
+const textOf = (text?: Runs) =>
+  (text?.runs ?? []).map((run) => run.text ?? '').join('');
+
+// The song in a row; null for artists, albums, and songs that can't be played
+const rowVideo = (row: RowElement): Video | null => {
+  const id = row.data?.playlistItemData?.videoId;
+  if (!id) return null;
+
+  const title =
+    row.data?.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text;
+  return {
+    id,
+    title: textOf(title),
+    // Album rows have a track number instead of a picture
+    picture: row.querySelector<HTMLImageElement>('.left-items img')?.src,
+  };
+};
+
+// The song a drag source stands for
+const videoOf = (source: Element): Video | null =>
+  source.matches(ROW) ? rowVideo(source) : currentVideo();
 
 // The playlist a sidebar entry or card opens, if a song can go in it
 const playlistOf = (el: Element | null): Playlist | null => {
@@ -57,8 +106,7 @@ const playlistOf = (el: Element | null): Playlist | null => {
   const id = browseId.slice(2);
   if (NOT_DROPPABLE.has(id)) return null;
 
-  const runs = (data?.formattedTitle ?? data?.title)?.runs ?? [];
-  return { id, title: runs.map((run) => run.text ?? '').join('') };
+  return { id, title: textOf(data?.formattedTitle ?? data?.title) };
 };
 
 const targetAt = (event: Event) =>
@@ -220,6 +268,7 @@ const add = async (video: Video, playlist: Playlist) => {
 };
 
 let dragged: Video | null = null;
+let reorderList: Element | null = null;
 let picture: HTMLElement | null = null;
 
 // A see-through picture stands in for the browser's own drag picture, which
@@ -242,9 +291,10 @@ const finish = () => {
   picture?.remove();
   picture = null;
   dragged = null;
+  reorderList = null;
 };
 
-const follow = (event: DragEvent) => {
+const follow = (event: MouseEvent) => {
   // The last drag event can come with 0, 0
   if (!picture || (event.clientX === 0 && event.clientY === 0)) return;
   picture.style.left = `${event.clientX}px`;
@@ -257,12 +307,9 @@ const dragPicture = (video: Video) => {
   const pill = document.createElement('div');
   pill.className = 'pear-song-drag-picture';
 
-  const src = document.querySelector<HTMLImageElement>(
-    'ytmusic-player-bar .thumbnail-image-wrapper img',
-  )?.src;
-  if (src) {
+  if (video.picture) {
     const img = document.createElement('img');
-    img.src = src;
+    img.src = video.picture;
     pill.append(img);
   }
 
@@ -274,20 +321,102 @@ const dragPicture = (video: Video) => {
   return pill;
 };
 
-// The player bar's song info isn't draggable by default; make it so just
-// before a drag could start
+const sourceAt = (event: Event) =>
+  (event.target as Element | null)?.closest?.(SOURCE) ?? null;
+
+// In a playlist you can edit, YTM drags rows itself to reorder them and blocks
+// the browser's drag and drop, so follow the pointer there instead. Over the
+// list it's YTM's reorder as usual; off its sides it's our pill, and letting
+// go on a playlist adds the song and calls the reorder off.
+type RowDrag = { row: Element; video: Video; next: Element | null };
+let rowDrag: RowDrag | null = null;
+
+const stopRowDrag = () => {
+  rowDrag = null;
+  document.removeEventListener('pointermove', onRowMove, true);
+  document.removeEventListener('pointerup', onRowUp, true);
+  document.removeEventListener('pointercancel', stopRowDrag, true);
+};
+
+const onRowMove = (event: PointerEvent) => {
+  // No copy on show: YTM isn't reordering (or the pointer hasn't moved enough)
+  const copy = document.querySelector<HTMLElement>(REORDER_COPY);
+  const list = rowDrag?.row.parentElement?.getBoundingClientRect();
+  if (!rowDrag || !list || !copy || copy.style.visibility === 'hidden') return;
+
+  if (event.clientX >= list.left && event.clientX <= list.right) {
+    finish();
+    return;
+  }
+
+  picture ??= dragPicture(rowDrag.video);
+  follow(event);
+  document.documentElement.classList.add(DRAGGING);
+  const target = targetAt(event);
+  highlight(playlistOf(target) ? target : null);
+};
+
+const onRowUp = () => {
+  const drag = rowDrag;
+  const playlist = playlistOf(over);
+  finish();
+  stopRowDrag();
+  if (!drag || !playlist) return;
+
+  // YTM ends its reorder on the mouseup right after this. Keep it from saving
+  // a new order, and put the row back in case it had moved.
+  const { row, next, video } = drag;
+  const list = row.parentElement;
+  const cancelReorder = (drop: Event) => {
+    drop.stopImmediatePropagation();
+    list?.insertBefore(row, next?.parentElement === list ? next : null);
+  };
+  window.addEventListener(REORDER_DROP, cancelReorder, true);
+  setTimeout(() =>
+    window.removeEventListener(REORDER_DROP, cancelReorder, true),
+  );
+
+  add(video, playlist);
+};
+
+// Songs aren't draggable by default; make this one so just before a drag
+// could start. Rows are reused for other items, so clear it when it's no song.
 const onPointerDown = (event: PointerEvent) => {
-  (event.target as Element | null)
-    ?.closest?.(SOURCE)
-    ?.setAttribute('draggable', 'true');
+  stopRowDrag();
+  const source = sourceAt(event);
+  if (!source) return;
+
+  const video = videoOf(source);
+  if (!video) {
+    if (source.hasAttribute(OURS)) undrag(source);
+    return;
+  }
+  if (source.getAttribute('draggable') !== 'true') {
+    source.setAttribute('draggable', 'true');
+    source.setAttribute(OURS, '');
+  }
+
+  if (event.button === 0 && source.matches(ROW)) {
+    rowDrag = { row: source, video, next: source.nextElementSibling };
+    document.addEventListener('pointermove', onRowMove, true);
+    document.addEventListener('pointerup', onRowUp, true);
+    document.addEventListener('pointercancel', stopRowDrag, true);
+  }
+};
+
+const undrag = (el: Element) => {
+  el.removeAttribute('draggable');
+  el.removeAttribute(OURS);
 };
 
 const onDragStart = (event: DragEvent) => {
-  if (!(event.target as Element | null)?.closest?.(SOURCE)) return;
+  const source = sourceAt(event);
+  if (!source) return;
 
-  const video = currentVideo();
+  const video = videoOf(source);
   if (!video || !event.dataTransfer) {
-    event.preventDefault();
+    // Leave an artist or album row's own links alone
+    if (!source.matches(ROW)) event.preventDefault();
     return;
   }
 
@@ -297,14 +426,23 @@ const onDragStart = (event: DragEvent) => {
   // copy onto a playlist, "move" (a plain cursor) anywhere else
   event.dataTransfer.effectAllowed = 'copyMove';
 
-  if (blank) event.dataTransfer.setDragImage(blank, 0, 0);
   picture?.remove();
   picture = dragPicture(video);
   follow(event);
 
   dragged = video;
+  reorderList = source.closest(NATIVE_REORDER);
   document.documentElement.classList.add(DRAGGING);
 };
+
+// Last, as YTM sets a drag picture of its own on rows it can reorder
+const onDragStarted = (event: DragEvent) => {
+  if (dragged && blank) event.dataTransfer?.setDragImage(blank, 0, 0);
+};
+
+// Back over the list the song came from, where YTM reorders it
+const isReordering = (event: DragEvent) =>
+  reorderList?.contains(event.target as Node | null) ?? false;
 
 const onDragOver = (event: DragEvent) => {
   if (!event.dataTransfer?.types.includes(MIME)) return;
@@ -313,6 +451,7 @@ const onDragOver = (event: DragEvent) => {
   const target = targetAt(event);
   const droppable = playlistOf(target) ? target : null;
   highlight(droppable);
+  if (isReordering(event)) return;
 
   // The whole window takes the drop, so letting go anywhere ends the drag at
   // once. A drop nowhere would otherwise be cancelled, and macOS slides the
@@ -330,6 +469,11 @@ const onDragLeave = (event: DragEvent) => {
 
 const onDrop = (event: DragEvent) => {
   if (!event.dataTransfer?.types.includes(MIME)) return;
+  if (isReordering(event)) {
+    // YTM moves the row, so its dragend may never get to us
+    finish();
+    return;
+  }
 
   event.preventDefault();
   event.stopPropagation();
@@ -337,7 +481,7 @@ const onDrop = (event: DragEvent) => {
   const playlist = playlistOf(targetAt(event));
   const video = dragged;
   finish();
-  if (playlist && video) void add(video, playlist);
+  if (playlist && video) add(video, playlist);
 };
 
 const listeners = [
@@ -370,16 +514,17 @@ export default createPlugin({
       for (const [type, listener] of listeners) {
         document.addEventListener(type, listener as EventListener, true);
       }
+      window.addEventListener('dragstart', onDragStarted);
     },
 
     stop() {
       for (const [type, listener] of listeners) {
         document.removeEventListener(type, listener as EventListener, true);
       }
+      window.removeEventListener('dragstart', onDragStarted);
       finish();
-      document
-        .querySelectorAll(`${SOURCE}[draggable]`)
-        .forEach((el) => el.removeAttribute('draggable'));
+      stopRowDrag();
+      document.querySelectorAll(`[${OURS}]`).forEach(undrag);
       toastEl?.remove();
       toastEl = null;
 
