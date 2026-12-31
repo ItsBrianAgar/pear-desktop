@@ -53,6 +53,37 @@ ytmusic-player-bar
   text-overflow: ellipsis;
 }
 
+/* YTM's own copy of a row while it's reordered: the same frosted look, at the
+   row's full width. !important beats the inline background YTM gives it. */
+body > ytmusic-responsive-list-item-renderer {
+  box-sizing: border-box;
+  height: auto;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background-color: color-mix(
+    in srgb,
+    var(--neutral-md, rgb(63, 58, 52)) 55%,
+    transparent
+  ) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px) saturate(1.4);
+  /* Take up the extra padding evenly, so the song stays under the cursor */
+  translate: 0 -14px;
+}
+
+/* Round picture like the pill's, without the hover play button over it */
+body
+  > ytmusic-responsive-list-item-renderer
+  .left-items
+  :is(.thumbnail, .thumbnail .image, .thumbnail img) {
+  border-radius: 50% !important;
+}
+
+body > ytmusic-responsive-list-item-renderer .thumbnail-overlay {
+  display: none;
+}
+
 /* YTM's own copy of a row being reordered gives way to the pill */
 html.pear-song-dragging body > ytmusic-responsive-list-item-renderer {
   opacity: 0 !important;
