@@ -10,6 +10,8 @@ import { sectionItems, toCarousel, type CarouselData } from './sources';
 import type { CustomSection } from './types';
 
 export const SECTION_ID_ATTR = 'data-pear-section-id';
+// Read by the Custom Order plugin, to find "Your playlists"
+const SECTION_TYPE_ATTR = 'data-pear-section-type';
 
 type CustomElement = HTMLElement & { data?: CarouselData };
 
@@ -80,6 +82,7 @@ export const syncCustomShelves = (
     // Same classes as YouTube's own home shelves, so its CSS applies
     el.className = 'style-scope ytmusic-section-list-renderer fullbleed';
     el.setAttribute(SECTION_ID_ATTR, section.id);
+    el.setAttribute(SECTION_TYPE_ATTR, section.type);
     contents.append(el);
 
     load(section).then(

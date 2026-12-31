@@ -86,6 +86,10 @@ let undoStack: Orders[] = [];
 let sheet: CSSStyleSheet | null = null;
 let observer: MutationObserver | null = null;
 let scheduled = false;
+// Pear can start a plugin twice (when its settings are first saved), and
+// listeners added at startup can't be removed: add them once, and check this
+let running = false;
+let listening = false;
 
 const textOf = (text?: Runs) =>
   (text?.runs ?? []).map((run) => run.text ?? '').join('');
@@ -237,6 +241,7 @@ const closeMenu = (item: Element) => {
 
 // Runs before YTM's own handler, for clicks and Enter alike
 const onSortItem = (event: Event) => {
+  if (!running) return;
   const target = event.target as Element | null;
   if (target?.closest?.(SORT_BUTTON)) schedule();
 
@@ -278,7 +283,7 @@ const onSortItem = (event: Event) => {
 
 const apply = () => {
   scheduled = false;
-  if (drag?.copy) return;
+  if (!running || drag?.copy) return;
 
   const current = lists();
   for (const { items, key, page } of current) {
@@ -585,7 +590,12 @@ const onPointerCancel = () => endDrag(false);
 
 const onPointerDown = (event: PointerEvent) => {
   endDrag(false);
-  if (event.button !== 0 || event.ctrlKey || event.pointerType === 'touch') {
+  if (
+    !running ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.pointerType === 'touch'
+  ) {
     return;
   }
   const card = (event.target as Element | null)?.closest?.<CardElement>(CARD);
@@ -618,6 +628,7 @@ const onDragStart = (event: DragEvent) => {
 };
 
 const onKeyDown = (event: KeyboardEvent) => {
+  if (!running) return;
   if (event.key === 'Escape' && drag?.copy) {
     event.preventDefault();
     event.stopPropagation();
@@ -668,6 +679,8 @@ export default createPlugin<unknown, unknown, unknown, CustomOrderConfig>({
   },
   renderer: {
     async start(ctx) {
+      if (running) return;
+      running = true;
       orders = (await ctx.getConfig()).orders ?? {};
       saveOrders = (next) => {
         Promise.resolve(ctx.setConfig({ orders: next })).catch(() => {});
@@ -677,8 +690,11 @@ export default createPlugin<unknown, unknown, unknown, CustomOrderConfig>({
       sheet.replaceSync(style);
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
-      for (const [type, listener] of listeners) {
-        window.addEventListener(type, listener as EventListener, true);
+      if (!listening) {
+        listening = true;
+        for (const [type, listener] of listeners) {
+          window.addEventListener(type, listener as EventListener, true);
+        }
       }
       observer = new MutationObserver(schedule);
       observer.observe(document.documentElement, {
@@ -697,9 +713,7 @@ export default createPlugin<unknown, unknown, unknown, CustomOrderConfig>({
       endDrag(false);
       observer?.disconnect();
       observer = null;
-      for (const [type, listener] of listeners) {
-        window.removeEventListener(type, listener as EventListener, true);
-      }
+      running = false;
       saveOrders = null;
       undoStack = [];
       // Nothing left on: puts every list, button and menu back

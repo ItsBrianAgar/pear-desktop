@@ -443,6 +443,11 @@
         }
       }
     },
+    "custom-order": {
+      "custom": "Custom",
+      "description": "Drag the cards in your Library, and in Your playlists on Home, into your own order. Adds Custom to the Library's sort menu",
+      "name": "Custom Order"
+    },
     "custom-output-device": {
       "description": "Configure a custom output media device for songs",
       "menu": {
