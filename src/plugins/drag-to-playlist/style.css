@@ -84,6 +84,15 @@ body > ytmusic-responsive-list-item-renderer .thumbnail-overlay {
   display: none;
 }
 
+/* YTM pins the checkbox 10px from the edge. Its box is drawn 2px inside its
+   icon, so 18px puts it as far in as the picture is on the left. */
+body
+  > ytmusic-responsive-list-item-renderer
+  .fixed-columns
+  > yt-checkbox-renderer {
+  right: 18px !important;
+}
+
 /* Where a reordered row will land. YTM keeps the hidden row in the list as the
    gap and moves it as you drag, so the outline is drawn in that row. The two
    --pear-drop-* properties are shared with other plugins' drop outlines. */
