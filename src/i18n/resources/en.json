@@ -666,10 +666,10 @@
       "name": "In-App Menu"
     },
     "library-menu": {
-      "add": "Add to library (subscribe)",
-      "description": "Add to or remove from your Library by right-clicking, including artists and the top search result",
+      "add": "Add to library",
+      "description": "Add to or remove from your Library by right-clicking, including artists and the top search result. Artists are kept in this app only, and your subscriptions don't change",
       "name": "Library Menu",
-      "remove": "Remove from library (unsubscribe)"
+      "remove": "Remove from library"
     },
     "lumiastream": {
       "description": "Adds Lumia Stream support",
