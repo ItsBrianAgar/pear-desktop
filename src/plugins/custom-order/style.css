@@ -59,7 +59,7 @@ ytmusic-two-row-item-renderer[data-pear-order-slot]::after {
   border-radius: 16px;
   background-color: var(
     --pear-drop-fill,
-    color-mix(in srgb, var(--neutral-md, rgb(63, 58, 52)) 12%, transparent)
+    color-mix(in oklab, var(--neutral-lo, rgb(36, 34, 32)) 80%, black)
   );
   pointer-events: none;
 }
